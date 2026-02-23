@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OAS — Online Admission System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     AUTH PAGE
+════════════════════════════════════════════ -->
+<div id="authPage">
+  <div class="auth-bg"><div class="auth-grid"></div><div class="auth-glow"></div></div>
+
+  <div class="auth-left">
+    <div class="brand-mark">OAS</div>
+    <h1 class="hero-title">Online<br>Admission<br><span>System</span></h1>
+    <p class="hero-sub">Students apply online. Admins review, approve and manage — all in one secure platform.</p>
+    <div class="hero-stats">
+      <div class="h-stat"><span>APPLY</span><small>Students</small></div>
+      <div class="h-stat"><span>REVIEW</span><small>Admins</small></div>
+      <div class="h-stat"><span>DECIDE</span><small>Real-time</small></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <!-- Role Selector Tabs -->
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('student', this)">🎓 Student</button>
+      <button class="role-tab" onclick="setRole('admin', this)">🛡️ Admin</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm" class="auth-card">
+      <div class="card-tag" id="loginTag">STUDENT LOGIN</div>
+      <h2>Sign In</h2>
+      <p class="card-sub" id="loginSub">Apply and track your admission</p>
+      <div class="field-group">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" id="loginEmail" placeholder="you@email.com" autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label>PASSWORD</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+      </div>
+      <button class="btn-main" onclick="login()">
+        <span>SIGN IN</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <p class="switch-link">No account? <a href="#" onclick="toggleAuth()">Register here</a></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" class="auth-card hidden">
+      <div class="card-tag" id="registerTag">STUDENT REGISTER</div>
+      <h2>Register</h2>
+      <p class="card-sub" id="registerSub">Create your student account</p>
+      <div class="field-group">
+        <label>USERNAME</label>
+        <input type="text" id="regUsername" placeholder="your_name">
+      </div>
+      <div class="field-group">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" id="regEmail" placeholder="you@email.com">
+      </div>
+      <div class="field-group">
+        <label>PASSWORD</label>
+        <input type="password" id="regPassword" placeholder="••••••••">
+      </div>
+      <!-- Hidden role field — set by role tab -->
+      <input type="hidden" id="selectedRole" value="student">
+      <button class="btn-main" onclick="register()">
+        <span>CREATE ACCOUNT</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <p class="switch-link">Already registered? <a href="#" onclick="toggleAuth()">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     ADMIN DASHBOARD
+════════════════════════════════════════════ -->
+<div id="adminPage" style="display:none">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-dot"></div><span>OAS</span></div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="adminTab('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-item" onclick="adminTab('applications')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>All Applications</span>
+      </a>
+      <a class="nav-item" onclick="adminTab('pending')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Pending</span>
+        <span class="nav-badge" id="pendingBadge">0</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="adminAvatar">A</div>
+        <div>
+          <div id="adminName" style="font-size:13px;font-weight:500;color:var(--text)">Admin</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:1px">ADMIN</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2 id="adminPageTitle">Dashboard</h2>
+        <div class="breadcrumb">OAS / Admin / <span id="adminBreadSub">Overview</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-pill"><span class="pulse-dot"></span><span>Admin Panel</span></div>
+      </div>
+    </header>
+
+    <!-- Dashboard Tab -->
+    <div id="atab-dashboard" class="tab-content active">
+      <div class="stats-row">
+        <div class="stat-block">
+          <div class="stat-icon s1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div class="stat-info"><div class="stat-num" id="statTotal">—</div><div class="stat-label">TOTAL APPLICATIONS</div></div>
+          <div class="stat-bar"><div class="stat-fill" id="bar1"></div></div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-icon s-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="stat-info"><div class="stat-num" id="statPending">—</div><div class="stat-label">PENDING REVIEW</div></div>
+          <div class="stat-bar"><div class="stat-fill s-warnf" id="bar2"></div></div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-icon s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="stat-info"><div class="stat-num" id="statApproved">—</div><div class="stat-label">APPROVED</div></div>
+          <div class="stat-bar"><div class="stat-fill s2f" id="bar3"></div></div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-icon s3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+          <div class="stat-info"><div class="stat-num" id="statRejected">—</div><div class="stat-label">REJECTED</div></div>
+          <div class="stat-bar"><div class="stat-fill s3f" id="bar4"></div></div>
+        </div>
+      </div>
+      <div class="section-grid">
+        <div class="panel">
+          <div class="panel-head"><span>BY COURSE</span><div class="panel-tag">LIVE</div></div>
+          <div id="courseBreakdown" class="course-list"><div class="loading-row">Loading...</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>RECENT ACTIVITY</span><div class="panel-tag">LIVE</div></div>
+          <div id="recentActivity" class="course-list"><div class="loading-row">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Applications Tab -->
+    <div id="atab-applications" class="tab-content">
+      <div class="controls-bar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search name, app no, email..." onkeyup="searchApps()">
+        </div>
+        <select id="statusFilter" class="filter-select" onchange="filterApps()">
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Waitlist">Waitlist</option>
+        </select>
+        <select id="courseFilter" class="filter-select" onchange="filterApps()">
+          <option value="">All Courses</option>
+          <option value="BCA">BCA</option>
+          <option value="MCA">MCA</option>
+          <option value="BSc">BSc</option>
+          <option value="MSc">MSc</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>APP NO</th><th>APPLICANT</th><th>EMAIL</th><th>COURSE</th><th>SCORE %</th><th>APPLIED ON</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+          <tbody id="appsTable"><tr><td colspan="8" class="table-empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pending Tab -->
+    <div id="atab-pending" class="tab-content">
+      <div class="controls-bar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="pendingSearch" placeholder="Search pending..." onkeyup="searchPending()">
+        </div>
+        <select id="pendingCourseFilter" class="filter-select" onchange="searchPending()">
+          <option value="">All Courses</option>
+          <option value="BCA">BCA</option><option value="MCA">MCA</option>
+          <option value="BSc">BSc</option><option value="MSc">MSc</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>APP NO</th><th>APPLICANT</th><th>COURSE</th><th>SCORE %</th><th>SCHOOL</th><th>APPLIED ON</th><th>QUICK DECISION</th></tr></thead>
+          <tbody id="pendingTable"><tr><td colspan="7" class="table-empty">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════════
+     STUDENT PORTAL
+════════════════════════════════════════════ -->
+<div id="studentPage" style="display:none">
+  <div class="student-layout">
+
+    <!-- Student Topbar -->
+    <header class="student-topbar">
+      <div class="sidebar-brand" style="border:none;padding:0;margin:0">
+        <div class="brand-dot"></div>
+        <span>OAS</span>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip">
+          <div class="user-avatar" id="studentAvatar">S</div>
+          <div>
+            <div id="studentName" style="font-size:13px;font-weight:500;color:var(--text)">Student</div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--accent3);letter-spacing:1px">STUDENT</div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="student-body">
+
+      <!-- ── STATUS CARD (shown when application exists) ── -->
+      <div id="statusCard" class="hidden">
+        <div class="s-status-hero">
+          <div class="s-app-no" id="sAppNo">APP-2024-0001</div>
+          <div class="s-status-badge" id="sStatusBadge">PENDING</div>
+          <p class="s-status-msg" id="sStatusMsg">Your application is under review. We'll update you soon.</p>
+          <div class="s-remarks-box hidden" id="sRemarksBox">
+            <div class="s-remarks-label">ADMIN REMARKS</div>
+            <div class="s-remarks-text" id="sRemarksText"></div>
+          </div>
+        </div>
+
+        <div class="s-details-grid" id="sDetailsGrid"></div>
+
+        <div class="s-actions">
+          <button class="btn-main" id="editAppBtn" onclick="showStudentForm(true)" style="width:auto;padding:12px 28px">
+            <span>EDIT APPLICATION</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── NO APPLICATION YET ── -->
+      <div id="noAppCard" class="hidden">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No Application Yet</h3>
+          <p>You haven't submitted an application. Fill in the form below to apply for admission.</p>
+          <button class="btn-main" onclick="showStudentForm(false)" style="width:auto;padding:12px 28px;margin-top:8px">
+            <span>START APPLICATION</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── APPLICATION FORM ── -->
+      <div id="studentFormCard" class="hidden">
+        <div class="form-card">
+          <div class="form-card-header">
+            <div>
+              <div class="card-tag">// APPLICATION FORM</div>
+              <h3 id="studentFormTitle">New Application</h3>
+            </div>
+            <button class="modal-close" id="cancelFormBtn" onclick="cancelStudentForm()" style="display:none">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <form id="studentAppForm" onsubmit="submitStudentApp(event)">
+            <div class="modal-section-label">PERSONAL INFORMATION</div>
+            <div class="modal-grid">
+              <div class="field-group"><label>FULL NAME *</label><input type="text" id="s_fullName" placeholder="John Doe" required></div>
+              <div class="field-group"><label>EMAIL ADDRESS *</label><input type="email" id="s_email" placeholder="john@email.com" required></div>
+              <div class="field-group"><label>PHONE NUMBER *</label><input type="tel" id="s_phone" placeholder="9876543210" required></div>
+              <div class="field-group"><label>DATE OF BIRTH *</label><input type="date" id="s_dateOfBirth" required></div>
+              <div class="field-group">
+                <label>GENDER *</label>
+                <select id="s_gender" required>
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field-group"><label>ADDRESS *</label><input type="text" id="s_address" placeholder="City, State" required></div>
+            </div>
+
+            <div class="modal-section-label">ACADEMIC INFORMATION</div>
+            <div class="modal-grid">
+              <div class="field-group">
+                <label>APPLYING FOR COURSE *</label>
+                <select id="s_appliedCourse" required>
+                  <option value="">Select Course</option>
+                  <option value="BCA">BCA</option>
+                  <option value="MCA">MCA</option>
+                  <option value="BSc">BSc Computer Science</option>
+                  <option value="MSc">MSc Computer Science</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>DEPARTMENT *</label>
+                <select id="s_department" required>
+                  <option value="">Select Department</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Information Technology">Information Technology</option>
+                  <option value="Electronics">Electronics</option>
+                </select>
+              </div>
+              <div class="field-group"><label>PREVIOUS INSTITUTION *</label><input type="text" id="s_previousSchool" placeholder="XYZ School / College" required></div>
+              <div class="field-group"><label>PERCENTAGE / MARKS % *</label><input type="number" id="s_percentage" placeholder="85.5" min="0" max="100" step="0.1" required></div>
+              <div class="field-group"><label>YEAR OF PASSING *</label><input type="number" id="s_passingYear" placeholder="2024" min="2000" max="2030" required></div>
+            </div>
+
+            <div style="padding: 0 0 28px; display:flex; gap:12px; justify-content:flex-end">
+              <button type="button" class="btn-cancel" id="formCancelBtn" onclick="cancelStudentForm()" style="display:none">CANCEL</button>
+              <button type="submit" class="btn-main" style="width:auto;padding:12px 28px">
+                <span id="sSubmitText">SUBMIT APPLICATION</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     ADMIN — STATUS CHANGE MODAL
+════════════════════════════════════════════ -->
+<div id="statusModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-header">
+      <div><div class="card-tag">// DECISION</div><h3 id="statusModalTitle">Update Status</h3></div>
+      <button class="modal-close" onclick="closeStatusModal()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="padding:24px 28px">
+      <input type="hidden" id="statusAppId">
+      <div class="applicant-preview" id="applicantPreview"></div>
+      <div class="field-group" style="margin-top:20px">
+        <label>NEW STATUS</label>
+        <select id="newStatus">
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Waitlist">Waitlist</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>REMARKS (optional)</label>
+        <input type="text" id="statusRemarks" placeholder="Add a note for the applicant...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeStatusModal()">CANCEL</button>
+      <button class="btn-main" onclick="confirmStatusChange()" style="width:auto;padding:12px 28px">
+        <span>CONFIRM DECISION</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
